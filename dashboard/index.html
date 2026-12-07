@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Agent Dashboard</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<section id="login" class="card hidden">
+  <h1>Sign in</h1>
+  <input id="email" type="email" placeholder="Email" autocomplete="username">
+  <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+  <div id="loginErr" class="err"></div>
+  <button id="loginBtn">Sign in</button>
+</section>
+
+<div id="app" class="hidden">
+  <header>
+    <h1><span id="biz"></span> <span id="demoBadge" class="badge hidden">DEMO DATA</span></h1>
+    <div class="bar">
+      <select id="clientSel" aria-label="Client"></select>
+      <select id="range" aria-label="Date range">
+        <option value="7">Last 7 days</option>
+        <option value="30" selected>Last 30 days</option>
+        <option value="90">Last 90 days</option>
+      </select>
+      <button id="reportBtn" class="ghost">Client report</button>
+      <button id="signOut" class="ghost hidden">Sign out</button>
+    </div>
+  </header>
+  <main>
+    <div id="bizStrip" class="card"></div>
+    <h2 id="title" style="margin-top:4px"></h2>
+    <div class="grid" id="kpis"></div>
+    <p class="note">Estimated revenue = appointments booked x the client's average job value. It is an estimate, not a guarantee. Arrows compare with the previous period of the same length.</p>
+
+    <div class="grid2">
+      <div><h2>Daily activity</h2>
+        <div class="card"><div id="chart"></div>
+          <div class="legend"><span><i style="background:#f87171"></i>Missed calls</span><span><i style="background:#22d3ee"></i>Leads</span><span><i style="background:#34d399"></i>Appointments</span></div>
+        </div></div>
+      <div><h2>From missed call to booked job</h2>
+        <div class="card" id="funnel"></div></div>
+    </div>
+
+    <div id="clientsBlock">
+      <h2>Clients</h2>
+      <div class="card tablewrap"><table id="clientsTable"></table></div>
+    </div>
+
+    <h2>Recent activity</h2>
+    <div class="card tablewrap"><table id="eventsTable"></table></div>
+    <p class="note noprint" id="printNote"></p>
+  </main>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+</body>
+</html>
