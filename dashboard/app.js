@@ -25,11 +25,12 @@
       { id: "c3", name: "Riverfront Dental", avg_job_value: 250 },
       { id: "c4", name: "Lindell Roofing", avg_job_value: 1500 }
     ];
+    var D = function (days) { return new Date(Date.now() - days * 86400000).toISOString().slice(0, 10); };
     var billing = {
-      c1: { plan: "Growth", monthly_price: 497, est_cost: 35 },
-      c2: { plan: "Pro", monthly_price: 797, est_cost: 105 },
-      c3: { plan: "Starter", monthly_price: 297, est_cost: 22 },
-      c4: { plan: "Growth", monthly_price: 497, est_cost: 35 }
+      c1: { plan: "Growth", monthly_price: 497, est_cost: 35, started_at: D(150) },
+      c2: { plan: "Pro", monthly_price: 797, est_cost: 105, started_at: D(95) },
+      c3: { plan: "Starter", monthly_price: 297, est_cost: 22, started_at: D(60) },
+      c4: { plan: "Growth", monthly_price: 497, est_cost: 35, started_at: D(35) }
     };
     var events = [], now = Date.now(), n = 0;
     function add(cid, type, t, summary) {
@@ -168,13 +169,71 @@
 
   function bizStrip() {
     var ids = S.clients.map(function (c) { return c.id; }), mrr = 0, cost = 0, goal = Number(C.GOAL_MRR) || 150000;
-    ids.forEach(function (id) { var b = S.billing[id]; if (b) { mrr += Number(b.monthly_price) || 0; cost += Number(b.est_cost) || 0; } });
+    ids.forEach(function (id) { var b = S.billing[id]; if (b && !b.ended_at) { mrr += Number(b.monthly_price) || 0; cost += Number(b.est_cost) || 0; } });
     var margin = mrr ? Math.round((mrr - cost) / mrr * 100) : 0, pct = Math.min(100, mrr / goal * 100);
     $("#bizStrip").innerHTML = '<div class="biz"><div><div class="n">' + money(mrr) + '</div><div class="l">Monthly recurring revenue</div></div>' +
       '<div><div class="n">' + ids.length + '</div><div class="l">Clients</div></div>' +
       '<div><div class="n">' + margin + '%</div><div class="l">Est. margin (' + money(mrr - cost) + ')</div></div></div>' +
       '<div class="goal"><div class="gt"><div class="gf" style="width:' + pct.toFixed(1) + '%"></div></div>' +
-      '<div class="note">' + pct.toFixed(1) + "% of your " + money(goal) + " / month goal</div></div>";
+      '<div class="note">' + pct.toFixed(1) + "% of your " + money(goal) + " / month goal</div></div>" + goalAgent(mrr, goal);
+  }
+
+  // Goal Tracker agent: MRR history, pace, projection, milestones and next actions.
+  function mrrAt(t) {
+    var sum = 0;
+    S.clients.forEach(function (c) {
+      var b = S.billing[c.id]; if (!b) return;
+      var s = b.started_at ? new Date(b.started_at).getTime() : 0, e = b.ended_at ? new Date(b.ended_at).getTime() : Infinity;
+      if (s <= t && e > t) sum += Number(b.monthly_price) || 0;
+    });
+    return sum;
+  }
+
+  function goalAgent(mrr, goal) {
+    var now = new Date(), pts = [], k, i;
+    for (k = 5; k >= 0; k--) {
+      var end = k === 0 ? now.getTime() : new Date(now.getFullYear(), now.getMonth() - k + 1, 0, 23, 59, 59).getTime();
+      pts.push({ label: new Date(now.getFullYear(), now.getMonth() - k, 1).toLocaleString("en-US", { month: "short" }), v: k === 0 ? mrr : mrrAt(end) });
+    }
+    var first = 0; while (first < pts.length - 2 && pts[first].v === 0) first++;
+    var span = pts.length - 1 - first, pace = span > 0 ? (mrr - pts[first].v) / span : 0;
+    var remaining = Math.max(0, goal - mrr), active = S.clients.filter(function (c) { var b = S.billing[c.id]; return b && !b.ended_at; });
+    var avg = active.length ? mrr / active.length : 497;
+    var need = Math.ceil(remaining / avg), perMonth12 = Math.ceil(need / 12);
+    var maxV = Math.max.apply(null, pts.map(function (p) { return p.v; }).concat([1]));
+    var bars = pts.map(function (p) {
+      return '<div class="mb"><div class="mv">' + (p.v >= 1000 ? "$" + (p.v / 1000).toFixed(1) + "k" : money(p.v)) + '</div><div class="mt"><div class="mf" style="height:' +
+        Math.max(3, Math.round(p.v / maxV * 100)) + '%"></div></div><div class="ml">' + esc(p.label) + "</div></div>";
+    }).join("");
+    var ms = [1000, 2500, 5000, 10000, 25000, 50000, 100000, 150000].filter(function (m) { return m <= goal; });
+    var next = ms.filter(function (m) { return m > mrr; })[0] || goal;
+    var chips = ms.map(function (m) {
+      return '<span class="chip' + (mrr >= m ? " done" : m === next ? " next" : "") + '">' + (mrr >= m ? "&#10003; " : "") + "$" + (m >= 1000 ? m / 1000 + "k" : m) + "</span>";
+    }).join("");
+    var proj;
+    if (remaining === 0) proj = "Goal reached!";
+    else if (pace > 0) {
+      var mo = remaining / pace, when = new Date(now.getFullYear(), now.getMonth() + Math.ceil(mo), 1);
+      proj = mo > 120 ? "At the current pace the goal is more than 10 years away. Growth has to speed up." :
+        "At +" + money(pace) + "/mo (straight-line estimate): about " + Math.ceil(mo) + " months, around " + when.toLocaleString("en-US", { month: "short", year: "numeric" }) + ".";
+    } else proj = "No net growth yet over this period, so I can't project a date.";
+    var risk = 0, riskNames = [], starters = [];
+    active.forEach(function (c) {
+      var h = health(c.id)[0], b = S.billing[c.id];
+      if (h === "Quiet" || h === "Slowing") { risk += Number(b.monthly_price) || 0; riskNames.push(c.name); }
+      if (b.plan === "Starter") starters.push(c.name);
+    });
+    var tips = [];
+    tips.push("Next milestone: <b>" + money(next) + "</b> - " + money(Math.max(0, next - mrr)) + " to go (about " + Math.ceil(Math.max(0, next - mrr) / avg) + " clients at your average of " + money(avg) + ").");
+    tips.push("To reach " + money(goal) + " you need about <b>" + need + " clients</b> total at this average. To get there in 12 months: <b>" + perMonth12 + " new clients/month</b>.");
+    if (risk) tips.push('<span class="bad">' + money(risk) + "/mo at risk:</span> " + riskNames.map(esc).join(", ") + " - activity is low. Check in before they churn.");
+    if (starters.length) tips.push("Upsell: " + starters.map(esc).join(", ") + " on Starter. Moving to Growth adds $200/mo each.");
+    var avgNew = pace > 0 ? Math.max(1, Math.round(pace / avg * 10) / 10) : 0;
+    tips.push(pace > 0 ? "Recent pace is about " + avgNew + " new client(s)/month. The goal needs " + perMonth12 + "/month." : "Add your first new client this month to start a growth trend.");
+    return '<div class="agent"><div class="ah"><b>Goal Tracker Agent</b><span class="note">Estimates only - not a guarantee</span></div>' +
+      '<div class="mbars">' + bars + "</div>" +
+      '<div class="chips">' + chips + "</div>" +
+      '<p class="proj">' + proj + "</p><ul class=\"tips\"><li>" + tips.join("</li><li>") + "</li></ul></div>";
   }
 
 
