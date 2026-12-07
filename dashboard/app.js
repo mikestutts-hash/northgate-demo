@@ -289,11 +289,6 @@
   }
 
   $("#clientSel").addEventListener("change", function (e) { S.clientId = e.target.value; refresh(); });
-  $("#theme").value = document.documentElement.getAttribute("data-theme") || "carbon";
-  $("#theme").addEventListener("change", function (e) {
-    document.documentElement.setAttribute("data-theme", e.target.value);
-    try { localStorage.setItem("theme", e.target.value); } catch (x) {}
-  });
   $("#range").addEventListener("change", function (e) { S.days = Number(e.target.value); refresh(); });
   $("#reportBtn").addEventListener("click", function () { S.report = !S.report; render(); });
   $("#signOut").addEventListener("click", function () { sb.auth.signOut().then(function () { location.reload(); }); });
