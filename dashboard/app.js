@@ -149,8 +149,8 @@
         Math.max(2, Math.round(v / max * 100)) + "%;background:" + color + '"></div></div></div>';
     }
     function pct(x, y) { return y ? Math.round(x / y * 100) + "% of previous step" : ""; }
-    $("#funnel").innerHTML = bar("Missed calls", m, "#f87171", "") + bar("Leads captured", l, "#22d3ee", pct(l, m)) +
-      bar("Appointments booked", a, "#34d399", pct(a, l));
+    $("#funnel").innerHTML =     bar("Missed calls", m, "var(--c1)", "") + bar("Leads captured", l, "var(--c2)", pct(l, m)) +
+          bar("Appointments booked", a, "var(--c3)", pct(a, l));
   }
 
   function health(cid) {
@@ -194,21 +194,21 @@
     var W = 600, H = 180, pad = 18, slot = (W - pad) / days, bw = Math.max(1, slot / 4), out = "";
     for (i = 0; i < 3; i++) {
       var y = H - 20 - (H - 40) * i / 2;
-      out += '<line x1="' + pad + '" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="rgba(255,255,255,.12)"/>' +
-        '<text x="0" y="' + (y + 4) + '" font-size="10" fill="#9db4cc">' + Math.round(max * i / 2) + "</text>";
+      out += '<line x1="' + pad + '" x2="' + W + '" y1="' + y + '" y2="' + y +       '" stroke="var(--line)"/>' +
+              '<text x="0" y="' + (y + 4) + '" font-size="10" style="fill:var(--mute)">' + Math.round(max * i / 2) + "</text>";
     }
-    var cols = [["m", "#f87171"], ["l", "#22d3ee"], ["a", "#34d399"]];
+          var cols = [["m", "var(--c1)"], ["l", "var(--c2)"], ["a", "var(--c3)"]];
     buckets.forEach(function (b, k) {
       cols.forEach(function (c, j) {
         var h = (H - 40) * b[c[0]] / max;
         out += '<rect x="' + (pad + k * slot + j * bw).toFixed(1) + '" y="' + (H - 20 - h).toFixed(1) +
-          '" width="' + (bw * 0.9).toFixed(1) + '" height="' + h.toFixed(1) + '" rx="1" fill="' + c[1] + '"/>';
+          '" width="' + (bw * 0.9).toFixed(1) + '" height="' + h.toFixed(1) + '" rx="1" style="fill:' + c[1] + '"/>';
       });
     });
     var labelEvery = days > 30 ? 15 : 7;
     for (i = 0; i < days; i += labelEvery) {
       var d = new Date(start + i * DAY);
-      out += '<text x="' + (pad + i * slot) + '" y="' + (H - 4) + '" font-size="10" fill="#9db4cc">' + (d.getMonth() + 1) + "/" + d.getDate() + "</text>";
+      out += '<text x="' + (pad + i * slot) + '" y="' + (H - 4) + '" font-size="10" style="fill:var(--mute)">' + (d.getMonth() + 1) + "/" + d.getDate() + "</text>";
     }
     $("#chart").innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Daily activity chart">' + out + "</svg>";
   }
@@ -289,6 +289,11 @@
   }
 
   $("#clientSel").addEventListener("change", function (e) { S.clientId = e.target.value; refresh(); });
+  $("#theme").value = document.documentElement.getAttribute("data-theme") || "ocean";
+  $("#theme").addEventListener("change", function (e) {
+    document.documentElement.setAttribute("data-theme", e.target.value);
+    try { localStorage.setItem("theme", e.target.value); } catch (x) {}
+  });
   $("#range").addEventListener("change", function (e) { S.days = Number(e.target.value); refresh(); });
   $("#reportBtn").addEventListener("click", function () { S.report = !S.report; render(); });
   $("#signOut").addEventListener("click", function () { sb.auth.signOut().then(function () { location.reload(); }); });
