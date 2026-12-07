@@ -289,7 +289,7 @@
   }
 
   $("#clientSel").addEventListener("change", function (e) { S.clientId = e.target.value; refresh(); });
-  $("#theme").value = document.documentElement.getAttribute("data-theme") || "ocean";
+  $("#theme").value = document.documentElement.getAttribute("data-theme") || "carbon";
   $("#theme").addEventListener("change", function (e) {
     document.documentElement.setAttribute("data-theme", e.target.value);
     try { localStorage.setItem("theme", e.target.value); } catch (x) {}
