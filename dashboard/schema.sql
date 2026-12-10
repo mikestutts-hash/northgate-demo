@@ -98,6 +98,12 @@ $$;
 revoke execute on function monthly_report() from public, anon, authenticated;
 grant execute on function monthly_report() to service_role;
 
+-- Table access for logged-in users and n8n (row-level security still limits which rows).
+grant usage on schema public to authenticated, service_role;
+grant select on clients, events, profiles, client_billing to authenticated;
+grant insert, update, delete on clients, events, client_billing to authenticated;
+grant all on clients, events, profiles, client_billing to service_role;
+
 -- After creating your login (Authentication > Users > Add user), make yourself admin:
 --   insert into profiles (user_id, role) values ('<YOUR USER UUID>', 'admin');
 -- For a client login:
