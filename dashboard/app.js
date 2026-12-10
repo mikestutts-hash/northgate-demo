@@ -10,7 +10,7 @@
   var LABEL = {
     missed_call: "Missed call", textback_sent: "Text-back sent", lead_captured: "Lead captured",
     appointment_booked: "Appointment booked", ai_call_handled: "AI call handled",
-    review_request_sent: "Review request sent", reminder_sent: "Reminder sent"
+    review_request_sent: "Review request sent", reminder_sent: "Reminder sent", review_issue: "Unhappy customer flagged"
   };
   var DAY = 86400000;
   var sb = null;
