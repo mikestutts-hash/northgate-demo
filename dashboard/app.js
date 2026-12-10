@@ -10,7 +10,8 @@
   var LABEL = {
     missed_call: "Missed call", textback_sent: "Text-back sent", lead_captured: "Lead captured",
     appointment_booked: "Appointment booked", ai_call_handled: "AI call handled",
-    review_request_sent: "Review request sent", reminder_sent: "Reminder sent", review_issue: "Unhappy customer flagged"
+    review_request_sent: "Review request sent", reminder_sent: "Reminder sent", review_issue: "Unhappy customer flagged",
+    happy_reply: "Customer was happy", review_5star: "5-star review"
   };
   var DAY = 86400000;
   var sb = null;
@@ -51,7 +52,15 @@
           }
         }
         if (rnd() < 0.4) add(c.id, "ai_call_handled", now - d * DAY - 1800000, "AI receptionist answered after hours");
-        if (rnd() < 0.35) add(c.id, "review_request_sent", now - d * DAY - 7200000, "Asked a customer for a Google review");
+        if (rnd() < 0.35) {
+          var rt = now - d * DAY - 7200000;
+          add(c.id, "review_request_sent", rt, "Asked a customer: were you happy with the service?");
+          var r1 = rnd();
+          if (r1 < 0.6) {
+            add(c.id, "happy_reply", rt + 1800000, "Customer replied YES - sent review link");
+            if (rnd() < 0.5) add(c.id, "review_5star", rt + 86400000 < now ? rt + 86400000 : now, "New 5-star Google review");
+          } else if (r1 < 0.68) add(c.id, "review_issue", rt + 3600000, "Unhappy customer: owner notified");
+        }
         if (rnd() < 0.3) add(c.id, "reminder_sent", now - d * DAY - 5400000, "Appointment reminder sent");
       }
     });
@@ -152,6 +161,29 @@
     function pct(x, y) { return y ? Math.round(x / y * 100) + "% of previous step" : ""; }
     $("#funnel").innerHTML =     bar("Missed calls", m, "var(--c1)", "") + bar("Leads captured", l, "var(--c2)", pct(l, m)) +
           bar("Appointments booked", a, "var(--c3)", pct(a, l));
+  }
+
+  function reviewsCard() {
+    var ev = S.events, a = count(ev, "review_request_sent"), h = count(ev, "happy_reply"), f = count(ev, "review_5star"), u = count(ev, "review_issue");
+    var max = Math.max(a, 1);
+    function bar(label, v, color, note) {
+      return '<div class="fn"><div class="fl"><span>' + label + "</span><b>" + v + (note ? " <em>" + note + "</em>" : "") + '</b></div><div class="ft"><div class="ff" style="width:' +
+        Math.max(2, Math.round(v / max * 100)) + "%;background:" + color + '"></div></div></div>';
+    }
+    function pct(x, y) { return y ? Math.round(x / y * 100) + "%" : ""; }
+    var html = '<div class="ah"><b>Reviews</b><span class="note">5-star reviews are logged when the owner confirms them</span></div>' +
+      bar("Asked &quot;were you happy?&quot;", a, "var(--c1)", "") + bar("Said they were happy", h, "var(--c2)", pct(h, a)) +
+      bar("5-star Google reviews", f, "var(--c3)", pct(f, a)) +
+      '<p class="note">' + u + " unhappy customer" + (u === 1 ? "" : "s") + " flagged to the owner to make it right.</p>";
+    if (S.clientId === "all") {
+      html += '<div class="tablewrap"><table><tr><th>Business</th><th>Asked</th><th>Happy</th><th>5-star</th><th>Issues</th></tr>' +
+        S.clients.map(function (c) {
+          var e = ev.filter(function (x) { return x.client_id === c.id; });
+          return "<tr><td>" + esc(c.name) + "</td><td>" + count(e, "review_request_sent") + "</td><td>" + count(e, "happy_reply") +
+            "</td><td><b>" + count(e, "review_5star") + "</b></td><td>" + count(e, "review_issue") + "</td></tr>";
+        }).join("") + "</table></div>";
+    }
+    $("#reviews").innerHTML = html;
   }
 
   function health(cid) {
@@ -310,7 +342,7 @@
     var c = clientById(S.clientId);
     $("#title").textContent = showReport && c ? c.name + " - results for the last " + S.days + " days" : (c ? c.name : "All clients") + " - last " + S.days + " days";
     $("#printNote").textContent = showReport ? "Tip: use Print and choose Save as PDF to send this report to your client." : "";
-    kpis(); funnel(); chart(); if (S.isAdmin) bizStrip(); clientsTable(); eventsTable();
+    kpis(); funnel(); reviewsCard(); chart(); if (S.isAdmin) bizStrip(); clientsTable(); eventsTable();
   }
 
   function refresh() {
