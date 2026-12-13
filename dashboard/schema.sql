@@ -69,7 +69,7 @@ alter table client_billing enable row level security;
 drop policy if exists "billing admin only" on client_billing;
 create policy "billing admin only" on client_billing for all
   using (is_admin()) with check (is_admin());
--- Example: insert into client_billing (client_id, plan, monthly_price, est_cost) values ('<CLIENT UUID>', 'Growth', 549.95, 35);
+-- Example: insert into client_billing (client_id, plan, monthly_price, est_cost) values ('<CLIENT UUID>', 'Growth', 749.95, 35);
 
 -- n8n / Vapi insert events using the service_role key, which bypasses these policies.
 -- NEVER put the service_role key in the website. Only the anon key goes in config.js.

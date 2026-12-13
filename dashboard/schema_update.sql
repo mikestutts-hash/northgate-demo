@@ -46,7 +46,7 @@ alter table client_billing enable row level security;
 drop policy if exists "billing admin only" on client_billing;
 create policy "billing admin only" on client_billing for all
   using (is_admin()) with check (is_admin());
--- Example: insert into client_billing (client_id, plan, monthly_price, est_cost) values ('<CLIENT UUID>', 'Growth', 549.95, 35);
+-- Example: insert into client_billing (client_id, plan, monthly_price, est_cost) values ('<CLIENT UUID>', 'Growth', 749.95, 35);
 
 -- Set where each client's monthly report goes:
 --   update clients set report_email = 'owner@clientbusiness.com' where name = 'Gateway Plumbing';
