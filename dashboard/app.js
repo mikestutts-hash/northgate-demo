@@ -28,10 +28,10 @@
     ];
     var D = function (days) { return new Date(Date.now() - days * 86400000).toISOString().slice(0, 10); };
     var billing = {
-      c1: { plan: "Growth", monthly_price: 497, est_cost: 35, started_at: D(150) },
-      c2: { plan: "Pro", monthly_price: 797, est_cost: 105, started_at: D(95) },
-      c3: { plan: "Starter", monthly_price: 297, est_cost: 22, started_at: D(60) },
-      c4: { plan: "Growth", monthly_price: 497, est_cost: 35, started_at: D(35) }
+      c1: { plan: "Growth", monthly_price: 549.95, est_cost: 35, started_at: D(150) },
+      c2: { plan: "Pro", monthly_price: 949.95, est_cost: 105, started_at: D(95) },
+      c3: { plan: "Starter", monthly_price: 349.95, est_cost: 22, started_at: D(60) },
+      c4: { plan: "Growth", monthly_price: 549.95, est_cost: 35, started_at: D(35) }
     };
     var events = [], now = Date.now(), n = 0;
     function add(cid, type, t, summary) {
@@ -230,7 +230,7 @@
     var first = 0; while (first < pts.length - 2 && pts[first].v === 0) first++;
     var span = pts.length - 1 - first, pace = span > 0 ? (mrr - pts[first].v) / span : 0;
     var remaining = Math.max(0, goal - mrr), active = S.clients.filter(function (c) { var b = S.billing[c.id]; return b && !b.ended_at; });
-    var avg = active.length ? mrr / active.length : 497;
+    var avg = active.length ? mrr / active.length : 549.95;
     var need = Math.ceil(remaining / avg), perMonth12 = Math.ceil(need / 12);
     var maxV = Math.max.apply(null, pts.map(function (p) { return p.v; }).concat([1]));
     var bars = pts.map(function (p) {
