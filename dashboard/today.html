@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Today - NorthGate</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
+  .sec { margin-top: 18px; }
+  .task { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid rgba(128,128,128,.25); }
+  .task:last-child { border-bottom: 0; }
+  .task input { width: 22px; height: 22px; margin-top: 2px; flex: none; }
+  .task.done span { text-decoration: line-through; opacity: .5; }
+  .time { font-weight: 700; min-width: 54px; flex: none; }
+  .prog { margin: 8px 0 0; font-weight: 600; }
+  a.back { display: inline-block; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">&larr; Dashboard</a>
+  <h1>Tuesday, Dec 22: Today's plan</h1>
+  <p class="prog" id="prog"></p>
+  <div id="list"></div>
+  <p class="note">Checkmarks are saved in this browser only.</p>
+</div>
+<script>
+(function () {
+  var KEY = "northgate-today-2026-12-22";
+  var plan = [
+    { h: "Morning", t: [
+      ["8:00", "Check Gmail (and spam) for a Missouri Secretary of State email. Then search \"NorthGate Industries LLC\" at bsd.sos.mo.gov (Search > Business Entity Search). Active = approved."],
+      ["8:15", "Call The UPS Store Arnold, (636) 282-1624. Ask for a business mailbox: price and what to bring."],
+      ["8:30", "Go to The UPS Store, 1243 Water Tower Pl, Arnold. Bring driver's license, a second ID, EIN letter, LLC name. Sign USPS Form 1583 with the notary. Write down your box number."],
+      ["9:45", "Update the email footer with the new mailbox address (Dec21_Plan_and_Email_Drafts.md)."]
+    ]},
+    { h: "Late morning", t: [
+      ["10:00", "Open Prospect_List.csv. Check each website's Contact page to confirm the 20 emails."],
+      ["10:45", "Send a test email to your own Gmail. Confirm it isn't in spam and the footer looks right."],
+      ["11:00", "Send 15-20 emails (subject lines 1, 2 and 3). No prices in the first email. Log sent date and subject in the sheet."]
+    ]},
+    { h: "Afternoon", t: [
+      ["", "Reply to every response within a few hours."],
+      ["", "Log opens and replies in the sheet."],
+      ["", "If the LLC is Active: download the Articles and Certificate of Organization. Back up the EIN letter to email and the 4TB drive."],
+      ["", "If time allows: Namecheap VERIFY CONTACTS on both domains (due about Dec 25)."]
+    ]},
+    { h: "Coming soon (not today)", t: [
+      ["", "Open business checking at First Community Credit Union after the LLC is approved."],
+      ["", "Set up DKIM for the email domain."],
+      ["", "Twilio number and A2P registration."],
+      ["", "n8n missed-call text-back workflow and demo video."],
+      ["", "Jan 1: start cold calls and send follow-up Draft 6."]
+    ]}
+  ];
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+  var list = document.getElementById("list"), prog = document.getElementById("prog");
+  var boxes = [];
+  plan.forEach(function (sec, si) {
+    var d = document.createElement("div"); d.className = "sec";
+    var h = document.createElement("h2"); h.textContent = sec.h; d.appendChild(h);
+    var card = document.createElement("div"); card.className = "card";
+    sec.t.forEach(function (it, ti) {
+      var id = si + "-" + ti;
+      var row = document.createElement("label"); row.className = "task";
+      var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!saved[id];
+      var tm = document.createElement("div"); tm.className = "time"; tm.textContent = it[0];
+      var tx = document.createElement("span"); tx.textContent = it[1];
+      row.appendChild(cb); row.appendChild(tm); row.appendChild(tx);
+      function sync() { row.classList.toggle("done", cb.checked); }
+      cb.addEventListener("change", function () {
+        saved[id] = cb.checked;
+        localStorage.setItem(KEY, JSON.stringify(saved));
+        sync(); count();
+      });
+      sync();
+      if (si < 3) boxes.push(cb);
+      card.appendChild(row);
+    });
+    d.appendChild(card); list.appendChild(d);
+  });
+  function count() {
+    var n = boxes.filter(function (b) { return b.checked; }).length;
+    prog.textContent = n + " of " + boxes.length + " done today";
+  }
+  count();
+})();
+</script>
+</body>
+</html>
